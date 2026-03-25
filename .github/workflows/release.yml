@@ -1,8 +1,9 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +24,7 @@ jobs:
         shell: bash
         run: |
           package_version=$(node -p "require('./package.json').version")
-          tag_name="${{ github.event.release.tag_name || '' }}"
+          tag_name="${{ github.ref_name || '' }}"
           if [ -n "$tag_name" ]; then
             tag_version="${tag_name#v}"
             if [ "$package_version" != "$tag_version" ]; then
@@ -54,7 +55,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'release'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5

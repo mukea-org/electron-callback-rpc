@@ -1,6 +1,6 @@
 {
   "name": "@mukea/electron-callback-rpc",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "rpc for electron",
   "main": "./dist/main/index.js",
   "types": "./dist/main/index.d.ts",
