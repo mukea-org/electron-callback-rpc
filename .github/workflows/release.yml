@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate-version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Verify release tag matches package version
+        shell: bash
+        run: |
+          package_version=$(node -p "require('./package.json').version")
+          tag_name="${{ github.event.release.tag_name || '' }}"
+          if [ -n "$tag_name" ]; then
+            tag_version="${tag_name#v}"
+            if [ "$package_version" != "$tag_version" ]; then
+              echo "package.json version: $package_version"
+              echo "release tag version: $tag_version"
+              exit 1
+            fi
+          fi
+
+  build:
+    needs: validate-version
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Validate npm package contents
+        run: npm pack --dry-run
+
+  publish:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build package
+        run: npm run build
+
+      - name: Publish to npmjs
+        run: npm publish --access public

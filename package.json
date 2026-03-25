@@ -1,6 +1,6 @@
 {
   "name": "@mukea/electron-callback-rpc",
-  "version": "0.1.3",
+  "version": "0.2.2",
   "description": "rpc for electron",
   "main": "./dist/main/index.js",
   "types": "./dist/main/index.d.ts",
@@ -25,11 +25,17 @@
     }
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsup"
+    "test": "echo \"No tests configured\"",
+    "build": "tsup",
+    "prepack": "node -e \"const fs = require('node:fs'); const required = ['dist/main/index.js','dist/main/index.d.ts','dist/renderer/index.js','dist/renderer/index.d.ts']; const missing = required.filter((file) => !fs.existsSync(file)); if (missing.length) { console.error('Missing build artifacts:', missing.join(', ')); process.exit(1); }\""
   },
-  "author": "",
+  "author": {
+    "name": "mukea.cc"
+  },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist",
     "README.md",
@@ -42,6 +48,10 @@
   "peerDependencies": {
     "electron": ">= 13.0.0"
   },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "packageManager": "npm@11.6.0",
   "devDependencies": {
     "@types/node": "^25.0.3",
     "electron": "^17.4.11",
